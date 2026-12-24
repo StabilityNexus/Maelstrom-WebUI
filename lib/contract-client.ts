@@ -42,22 +42,24 @@ export class ContractClient implements IContractClient {
 
     constructor(writeContract: WriteContractMutateAsync<Config, unknown>, publicClient: UsePublicClientReturnType, chainId?: number) {
         this.chainId = chainId ?? 63;
-        const addr = CONTRACT_ADDRESSES[this.chainId];
-        if (addr === undefined) {
-            console.error("[ContractClient] Unsupported chain.", { chainId: this.chainId });
-            throw new Error(UNSUPPORTED_CHAIN);
-        }
-        this.contractAddress = addr;
+        // Do not throw here: components create the client while rendering, so a throw crashes the page.
+        // On a chain without a Maelstrom contract, every read and write throws UNSUPPORTED_CHAIN instead.
+        this.contractAddress = CONTRACT_ADDRESSES[this.chainId] ?? zeroAddress;
         this.writeContract = writeContract;
         this.publicClient = publicClient;
     }
 
-    /** Call before any read. Throws on wrong network or missing publicClient (fatal). */
-    private ensureCanRead(): void {
+    /** Call before any read or write. Throws on a chain without a Maelstrom contract. */
+    private ensureSupportedChain(): void {
         if (CONTRACT_ADDRESSES[this.chainId] === undefined) {
             console.error("[ContractClient] Unsupported chain.", { chainId: this.chainId });
             throw new Error(UNSUPPORTED_CHAIN);
         }
+    }
+
+    /** Call before any read. Throws on wrong network or missing publicClient (fatal). */
+    private ensureCanRead(): void {
+        this.ensureSupportedChain();
         if (!this.publicClient) {
             console.error("[ContractClient] publicClient is undefined.");
             throw new Error(PUBLIC_CLIENT_UNAVAILABLE);
@@ -118,6 +120,7 @@ export class ContractClient implements IContractClient {
 
     async initializePool(initPool: InitPool): Promise<InitPoolResult> {
         try {
+            this.ensureSupportedChain();
             const result: InitPoolResult = {
                 success: true,
                 txHash: '',
@@ -141,6 +144,7 @@ export class ContractClient implements IContractClient {
 
     async deposit(depositReq: DepositRequest): Promise<DepositResult> {
         try {
+            this.ensureSupportedChain();
             const result: DepositResult = {
                 success: true,
                 depositRequest: depositReq,
@@ -165,6 +169,7 @@ export class ContractClient implements IContractClient {
 
     async withdraw(withdrawReq: WithdrawRequest): Promise<WithdrawResult> {
         try {
+            this.ensureSupportedChain();
             const result: WithdrawResult = {
                 success: true,
                 txHash: '',
@@ -188,6 +193,7 @@ export class ContractClient implements IContractClient {
 
     async swap(swapReq: SwapRequest): Promise<SwapResult> {
         try {
+            this.ensureSupportedChain();
             const result: SwapResult = {
                 success: true,
                 txHash: '',
@@ -211,6 +217,7 @@ export class ContractClient implements IContractClient {
 
     async buy(buyReq: BuyRequest): Promise<BuyResult> {
         try {
+            this.ensureSupportedChain();
             const result: BuyResult = {
                 success: true,
                 txHash: '',
@@ -234,6 +241,7 @@ export class ContractClient implements IContractClient {
 
     async sell(sellReq: SellRequest): Promise<SellResult> {
         try {
+            this.ensureSupportedChain();
             const result: SellResult = {
                 success: true,
                 txHash: '',
