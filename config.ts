@@ -1,9 +1,4 @@
 import { getDefaultConfig } from '@rainbow-me/rainbowkit';
-import {
-  mainnet,
-  polygon,
-  base,
-} from 'wagmi/chains';
 import { type Chain } from 'viem';
 
 const mordor = {
@@ -33,5 +28,6 @@ const citrea_testnet = {
 export const wagmi_config = getDefaultConfig({
   appName: 'Maelstrom',
   projectId: '00aea9e5bb1721b907ad8ea20f354c6a',
-  chains: [mordor, citrea_testnet, mainnet, polygon, base],
+  // Only chains with a Maelstrom contract in CONTRACT_ADDRESSES (types/contract.ts).
+  chains: [mordor, citrea_testnet],
 });

@@ -45,13 +45,9 @@ export interface IContractClient {
   getUserPoolCount(user: Address): Promise<number>
 }
 
+// Only chains where Maelstrom is deployed. Add a chain here (and to config.ts) only after deploying to it.
 export const CONTRACT_ADDRESSES: Record<number, Address> = {
-  1: "0x897CeF988A12AB77A12fd8f2Ca74F0B978d302CF" as Address, // Ethereum Mainnet
-  61: "0x897CeF988A12AB77A12fd8f2Ca74F0B978d302CF" as Address, // Ethereum Classic
   63: "0x39A04312F7640FA2B84833c96fC439D88207c9CD" as Address, // ETC Testnet(Mordor)
-  137: "0x897CeF988A12AB77A12fd8f2Ca74F0B978d302CF" as Address, // Polygon
-  56: "0x897CeF988A12AB77A12fd8f2Ca74F0B978d302CF" as Address, // BSC
-  8453: "0x897CeF988A12AB77A12fd8f2Ca74F0B978d302CF" as Address, // BASE
   5115: "0x7B1E47C3C6b1eea13D06566f078DcBaEF5B63Ee5" as Address, // Citera Testnet
 
 }
